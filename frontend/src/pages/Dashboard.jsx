@@ -3,6 +3,7 @@ import SearchBar from '../components/SearchBar.jsx'
 import WeatherCard from '../components/WeatherCard.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessage.jsx'
 import { getWeatherByCity } from '../features/weather/api.js'
+import { getWeatherTheme } from '../utils/format.js'
 
 export default function Dashboard() {
   const [city, setCity] = useState('London')
@@ -10,6 +11,8 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [activeCity, setActiveCity] = useState('')
+
+  const skyTheme = getWeatherTheme(weather?.condition || '')
 
   async function handleSearch(event) {
     event.preventDefault()
@@ -37,33 +40,49 @@ export default function Dashboard() {
   }
 
   return (
-    <main className="page">
-      <header className="hero">
-        <span className="eyebrow">Phase 1 - Frontend</span>
-        <h1>Weather Dashboard</h1>
-        <p className="subtitle">
-          Search for a city to view current conditions. This version uses mock data and is ready
-          to connect to a backend API next.
-        </p>
-      </header>
+    <>
+      <div className={`sky-decor theme-${skyTheme}`} aria-hidden="true">
+        <div className="sun-orb" />
+        <div className="cloud one" />
+        <div className="cloud two" />
+        <div className="cloud three" />
+        <div className="precip">
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
 
-      <section className="panel" aria-label="Weather search">
-        <SearchBar
-          value={city}
-          onChange={setCity}
-          onSubmit={handleSearch}
-          loading={loading}
-        />
+      <main className="page">
+        <header className="hero">
+          <span className="eyebrow">Live weather</span>
+          <h1>Weather Dashboard</h1>
+          <p className="subtitle">
+            Search for a city to view current conditions. Results are fetched from the backend API.
+          </p>
+        </header>
 
-        {loading && <LoadingState city={activeCity} />}
-        {!loading && error && <ErrorState message={error} />}
-        {!loading && !error && weather && <WeatherCard weather={weather} />}
-        {!loading && !error && !weather && <EmptyState />}
+        <section className="panel" aria-label="Weather search">
+          <SearchBar
+            value={city}
+            onChange={setCity}
+            onSubmit={handleSearch}
+            loading={loading}
+          />
 
-        <p className="footer-note">
-          API contract (Phase 2): <code>GET /api/weather?city=London</code>
-        </p>
-      </section>
-    </main>
+          {loading && <LoadingState city={activeCity} />}
+          {!loading && error && <ErrorState message={error} />}
+          {!loading && !error && weather && <WeatherCard key={weather.updatedAt + weather.city} weather={weather} />}
+          {!loading && !error && !weather && <EmptyState />}
+
+          <p className="footer-note">
+            API: <code>GET /api/weather?city=London</code>
+          </p>
+        </section>
+      </main>
+    </>
   )
 }

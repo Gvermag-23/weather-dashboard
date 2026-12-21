@@ -1,8 +1,6 @@
-import { getMockWeather } from './mock.js'
+import { request } from '../../services/http.js'
 
-// Phase 1: serve mock data behind the same interface the real backend will use.
-// Phase 2 swap: replace this body with a real request, e.g.
-//   return request(`/weather?city=${encodeURIComponent(city.trim())}`)
+// Calls the backend API (proxied to http://localhost:3000 in dev).
 export async function getWeatherByCity(city) {
   const trimmed = city.trim()
   if (!trimmed) {
@@ -10,8 +8,11 @@ export async function getWeatherByCity(city) {
     error.code = 'BAD_REQUEST'
     throw error
   }
+  if (trimmed.length > 100) {
+    const error = new Error('City name must be 100 characters or fewer.')
+    error.code = 'INVALID_CITY'
+    throw error
+  }
 
-  // Simulate network latency so loading state is visible.
-  await new Promise((resolve) => setTimeout(resolve, 450))
-  return getMockWeather(trimmed)
+  return request(`/weather?city=${encodeURIComponent(trimmed)}`)
 }

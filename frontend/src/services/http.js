@@ -1,4 +1,4 @@
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
+const BASE_URL = (import.meta.env?.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 
 export async function request(path, options = {}) {
   const url = `${BASE_URL}${path.startsWith('/') ? path : `/${path}`}`
@@ -6,8 +6,9 @@ export async function request(path, options = {}) {
 
   try {
     response = await fetch(url, {
-      headers: { 'Accept': 'application/json', ...(options.headers || {}) },
       ...options,
+      headers: { 'Accept': 'application/json', ...(options.headers || {}) },
+      signal: options.signal ?? AbortSignal.timeout(10000),
     })
   } catch {
     throw new Error('Unable to reach the server. Please try again.')
